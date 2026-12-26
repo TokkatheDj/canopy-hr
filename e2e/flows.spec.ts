@@ -88,3 +88,24 @@ test("nobody is offered their own request - not even the admin", async ({ page }
   const own = page.locator("div", { hasText: "Avery Collins" }).filter({ hasText: summary });
   await expect(own.getByRole("button", { name: "Approve" })).toHaveCount(0);
 });
+
+// The server renders in UTC. A page that formats a date in the visitor's own zone draws different
+// text in the browser, React throws a hydration error, and the date flips as the page loads
+// (Recognition did this until Dec 2026). These two zones cover both sides of UTC.
+for (const timezoneId of ["Pacific/Honolulu", "Pacific/Kiritimati"]) {
+  test(`every menu page draws the same in the browser as on the server (${timezoneId})`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ timezoneId, baseURL });
+    const page = await context.newPage();
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(`${new URL(page.url()).pathname}: ${e.message.slice(0, 80)}`));
+    await signIn(page, "Admin");
+    await page.waitForLoadState("networkidle");
+    const links = await page.evaluate(() =>
+      [...new Set([...document.querySelectorAll("nav a, aside a")].map((a) => a.getAttribute("href")!))].filter((h) => h?.startsWith("/")),
+    );
+    expect(links.length).toBeGreaterThan(10);
+    for (const link of links) await page.goto(link, { waitUntil: "networkidle" });
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+}
