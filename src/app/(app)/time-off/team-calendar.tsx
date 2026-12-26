@@ -34,7 +34,7 @@ export function TeamCalendar({
 }) {
   const now = new Date();
   const [month, setMonth] = useState(
-    new Date(Date.UTC(now.getFullYear(), now.getMonth(), 1)),
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)),
   );
 
   const monthLabel = month.toLocaleDateString("en-US", {

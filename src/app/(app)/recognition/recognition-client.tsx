@@ -98,10 +98,11 @@ function initials(name: string): string {
     .toUpperCase();
 }
 
+// In UTC like every other page: the visitor's own zone would not match what the server drew.
 function fmtDate(iso: string): string {
   const d = new Date(iso);
-  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
-  if (d.getFullYear() !== new Date().getFullYear()) opts.year = "numeric";
+  const opts: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", timeZone: "UTC" };
+  if (d.getUTCFullYear() !== new Date().getUTCFullYear()) opts.year = "numeric";
   return d.toLocaleDateString("en-US", opts);
 }
 
